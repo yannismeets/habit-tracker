@@ -10,3 +10,6 @@
 
 /* Alpha 3 */
 .habit-emoji{display:inline-block;text-decoration:none;line-height:1.2}.emoji-field{margin:17px 0}.emoji-field>label{display:block;font-weight:600;margin-bottom:6px}.emoji-input-row{display:flex;gap:8px;align-items:center}.emoji-input-row input{min-width:0;flex:1}.emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:8px}.emoji-grid button{min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:20px;padding:3px}.emoji-choice[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}.negative-text{color:var(--danger)}.check.negative-failed{border-color:var(--danger);color:var(--danger)}.negative-track>div{background:var(--danger)}@media(max-width:370px){.emoji-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* v0.6.1: optional history when creating a habit */
+input[type=date]{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;box-sizing:border-box}.backfill-panel{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:16px}.backfill-panel label{display:flex;align-items:flex-start;gap:8px;font-size:13px}.backfill-panel input{flex-shrink:0;margin-top:3px}.backfill-panel p:last-child{margin-bottom:0;font-weight:600;color:var(--accent)}

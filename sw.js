@@ -1,5 +1,5 @@
-const CACHE='habit-tracker-v0.6.0-cache2';
-const ASSETS=['./','./index.html','./style.css?v=0601','./app.js?v=0601','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='habit-tracker-v0.6.1';
+const ASSETS=['./','./index.html','./style.css?v=0610','./app.js?v=0610','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('habit-tracker-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{const url=new URL(event.request.url),scope=new URL(self.registration.scope);if(event.request.method!=='GET'||url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname)||url.pathname.startsWith(new URL('./beta/',scope).pathname))return;event.respondWith(fetch(event.request,{cache:'no-cache'}).then(response=>{if(response.ok){let clone=response.clone();event.waitUntil(caches.open(CACHE).then(c=>c.put(event.request,clone)))}return response}).catch(async()=>{const cache=await caches.open(CACHE);return await cache.match(event.request)||(event.request.mode==='navigate'?await cache.match(new URL('./index.html',scope)):null)||Response.error()}))});
