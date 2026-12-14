@@ -22,3 +22,6 @@ html.app-gesture-lock button{touch-action:pan-y}
 html.app-gesture-lock input:not([type=checkbox]):not([type=radio]),html.app-gesture-lock select,html.app-gesture-lock textarea{font-size:16px;max-width:100%;min-width:0}
 html.app-gesture-lock .heat-wrap{max-width:100%;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
 html.app-gesture-lock .heat-wrap button{touch-action:pan-x pan-y}
+
+/* Habit Library */
+.library-options{display:grid;gap:12px;margin:18px 0}.library-options button{display:grid;text-align:left;justify-items:start;gap:5px;padding:15px}.library-options span{font-size:13px;font-weight:400;color:var(--muted)}.library-item{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);min-width:0}.library-item:last-child{border-bottom:0}.library-emoji{font-size:27px;flex-shrink:0;width:36px;text-align:center}.library-copy{flex:1;min-width:0;overflow-wrap:anywhere}.library-copy .subtle{margin-bottom:0}.library-item button:disabled{opacity:.5;cursor:default}.health-actions{margin-top:10px;padding-left:37px}.health-actions button{font-size:13px;padding:8px 11px}.health-source{font-size:11px;color:var(--muted);white-space:nowrap}#health-form input[type=text]{font-size:16px}@media(max-width:370px){.health-actions{padding-left:0}.library-item{gap:7px}.library-emoji{width:28px;font-size:23px}}
