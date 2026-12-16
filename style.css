@@ -37,3 +37,5 @@ html.app-gesture-lock .heat-wrap button{touch-action:pan-x pan-y}
 .weekly-card .habit{margin-bottom:4px}
 .weekly-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--muted);padding:4px 8px}
 .weekly-card>.measure-track{margin:4px 8px}
+
+.library-filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}.library-filters button{font-size:13px;padding:8px 13px;border-radius:20px;min-height:38px}.library-filters button.selected{background:var(--soft);color:var(--accent);border-color:var(--accent)}

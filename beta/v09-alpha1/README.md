@@ -1,6 +1,6 @@
 # Habit Tracker v0.9 Alpha 1 — Habit Library 2.0
 
-This standalone test version uses a separate storage key (`habit-tracker-beta-v0.9`). Stable v0.8.0 is at the repository root and retains the original storage key. Alpha has no service worker; import a copy of a stable JSON backup if you want to test real data. Changes in Alpha do not change stable data.
+This standalone test version uses a separate storage key (`habit-tracker-beta-v0.9`). Stable v0.9.0 is at the repository root and retains the original storage key. Alpha has no service worker; import a copy of a stable JSON backup if you want to test real data. Changes in Alpha do not change stable data.
 
 - 25 editable templates: 24 manual and one Apple Health / Shortcuts connected habit.
 - Six manual categories, with category filter and suggested type, target, frequency.
@@ -27,4 +27,4 @@ node beta/v09-alpha1/tests/migration.cjs
 node beta/v08-alpha1/tests/regression.cjs
 ```
 
-Stable v0.8.0 uses schema 5. On first valid upgrade from a previous schema, the previous raw data is saved at `habit-tracker-v0.1-pre-v0.8`; Settings offers the pre-upgrade export. The prior v0.6 backup is preserved. Export JSON before major updates.
+Stable v0.9.0 retains schema 5 (no new data migration is needed for users already on v0.8.0). On first valid upgrade from a previous schema, the previous raw data is saved at `habit-tracker-v0.1-pre-v0.8`; Settings offers the pre-upgrade export. The prior v0.6 backup is preserved. Export JSON before major updates.
