@@ -1,0 +1,23 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const stable=fs.readFileSync(path.join(__dirname,'../../../app.js'),'utf8'),alpha=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
+function context(src,storage){const ctx={console,localStorage:{getItem:k=>storage.has(k)?storage.get(k):null,setItem:(k,v)=>storage.set(k,v)},document:{addEventListener:()=>{}},crypto:require('node:crypto').webcrypto,Intl};vm.createContext(ctx);vm.runInContext(src.slice(0,src.indexOf("document.addEventListener('submit'")),ctx);return ctx}
+const key='habit-tracker-v0.1',base=new Map(),initial=context(stable,base);
+const raw=vm.runInContext(`state=fresh();let h=addHabitWithHistory({name:'Existing habit',group:'Morning',type:'boolean',emoji:'☀️',goal:null,days:ALL,protect:true,start:shift(today(),-3),backfill:false});setHabitValue(h,today(),1);let x=JSON.parse(JSON.stringify(state));x.version=3;delete x.weeklyCounts;JSON.stringify(x)`,initial);
+base.set(key,raw);base.set(key+'-pre-v0.6','previous backup');
+const upgraded=context(stable,base);
+assert.equal(base.get(key+'-pre-v0.8'),raw);
+assert.equal(base.get(key+'-pre-v0.6'),'previous backup');
+assert.equal(vm.runInContext('state.version',upgraded),5);
+assert.equal(vm.runInContext('state.habits[0].name',upgraded),'Existing habit');
+assert.equal(vm.runInContext('habitValue(state.habits[0],today())',upgraded),1);
+assert.equal(vm.runInContext('save()',upgraded),true);
+assert.equal(JSON.parse(base.get(key)).version,5);
+const before=base.get(key),trial=context(alpha,base);
+assert.equal(vm.runInContext("KEY",trial),'habit-tracker-beta-v0.9');
+assert.equal(vm.runInContext("state.demo",trial),true);
+vm.runInContext('state=fresh();save()',trial);
+assert.equal(base.get(key),before);
+assert.ok(base.has('habit-tracker-beta-v0.9'));
+console.log('PASS Stable migration retains data and original pre-upgrade backup');
+console.log('PASS Alpha v0.9 keeps stable data isolated');

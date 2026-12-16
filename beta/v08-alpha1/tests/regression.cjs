@@ -1,7 +1,9 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-function getContext(file){const src=fs.readFileSync(file,'utf8'),ctx={console,localStorage:{getItem:()=>null,setItem:()=>{}},document:{addEventListener:()=>{}},crypto:require('node:crypto').webcrypto,Intl};vm.createContext(ctx);vm.runInContext(src.slice(0,src.indexOf("document.addEventListener('submit'")),ctx);return ctx}
-const stable=getContext(path.join(__dirname,'../../../app.js')),alpha=getContext(path.join(__dirname,'../app.js'));
+function getContext(file){return getContextFromSource(fs.readFileSync(file,'utf8'))}
+function getContextFromSource(src){const ctx={console,localStorage:{getItem:()=>null,setItem:()=>{}},document:{addEventListener:()=>{}},crypto:require('node:crypto').webcrypto,Intl};vm.createContext(ctx);vm.runInContext(src.slice(0,src.indexOf("document.addEventListener('submit'")),ctx);return ctx}
+const baseline=process.env.BASELINE_APP;
+const stable=baseline?getContext(baseline):getContextFromSource(require('node:child_process').execFileSync('git',['show','fe3c43aa5da328e9af90a19c7199d45532a862f6:app.js'],{encoding:'utf8'})),alpha=getContext(path.join(__dirname,'../app.js'));
 const fixture=vm.runInContext(`
 today=()=> '2026-12-16';state=fresh();state.created=shift(today(),-729);state.failsafeResetFrom=state.created;
 for(const [i,t] of ['boolean','count','quantity','duration','avoidance','limit'].entries()){

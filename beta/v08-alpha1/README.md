@@ -33,4 +33,4 @@ node --check beta/v08-alpha1/app.js
 node beta/v08-alpha1/tests/frequencies.cjs
 node beta/v08-alpha1/tests/regression.cjs
 ```
-40 frequency cases plus a 730-day all-type v0.7 regression comparison passed. Regression test assumes the root app is v0.7.0. Physical iPhone interaction is not validated by these Node VM checks.
+40 frequency cases plus a 730-day all-type v0.7 regression comparison passed. Regression test reads the pinned v0.7.0 Git commit; set BASELINE_APP to an exported v0.7.0 app.js when running outside a Git checkout. Physical iPhone interaction is not validated by these Node VM checks.
