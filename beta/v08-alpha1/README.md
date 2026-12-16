@@ -1,4 +1,4 @@
-# Habit Tracker v0.8 Alpha 2 — Flexible Frequencies
+# Habit Tracker v0.8 Alpha 3 — Flexible Frequencies
 
 Isolated test build at `/beta/v08-alpha1/`. The stable app and its service worker are unchanged; the test uses its own localStorage key (`habit-tracker-beta-v0.8`). Import a JSON backup from v0.7 only if you wish to test with a copy of your own data. Do **not** import Alpha schema-v5 backups into v0.7.
 
@@ -12,6 +12,9 @@ Isolated test build at `/beta/v08-alpha1/`. The stable app and its service worke
 - Daily/specific-day changes apply tomorrow. Weekly target changes and switches between Days per week and Times per week take effect next Monday; historical weeks keep their original mode. Switching between daily and weekly streak units requires a new habit; archive the existing one to preserve its history.
 - Weekly frequency is available for Boolean, Count, Quantity and Duration, not connected Apple Health, Avoidance or Limit. Apple Health behavior is unchanged.
 - Weekly attainment statistics use closed weeks whose closing date falls in the selected period. The current week is displayed separately. Weekly history is editable by opening a day in History. CSV identifies the configured weekly goal and whether the daily entries are days or repetitions.
+
+## Form layout
+- Frequency is the first field. Category appears only for Every day and Specific days. Weekly habits display without a category; the saved schema remains compatible with Alpha 2. The Weekly habits section is not rendered when no weekly habits are active for the selected date.
 
 ## Practical acceptance (use only test data)
 1. Open the isolated Alpha URL; verify the banner and Settings version. The stable app remains unchanged.
@@ -30,4 +33,4 @@ node --check beta/v08-alpha1/app.js
 node beta/v08-alpha1/tests/frequencies.cjs
 node beta/v08-alpha1/tests/regression.cjs
 ```
-35 frequency cases plus a 730-day all-type v0.7 regression comparison passed. Regression test assumes the root app is v0.7.0. Physical iPhone interaction is not validated by these Node VM checks.
+40 frequency cases plus a 730-day all-type v0.7 regression comparison passed. Regression test assumes the root app is v0.7.0. Physical iPhone interaction is not validated by these Node VM checks.

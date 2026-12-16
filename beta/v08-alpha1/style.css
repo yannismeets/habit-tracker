@@ -31,7 +31,7 @@ html.app-gesture-lock .heat-wrap button{touch-action:pan-x pan-y}
 
 
 /* Flexible frequencies */
-#frequency-days[hidden],#frequency-weekly[hidden]{display:none!important}
+#frequency-days[hidden],#frequency-weekly[hidden],#habit-category[hidden]{display:none!important}
 .weekly-card{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .weekly-card:last-child{border-bottom:0}
 .weekly-card .habit{margin-bottom:4px}
