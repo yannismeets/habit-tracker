@@ -1,6 +1,6 @@
 # Habit Tracker v0.11 Alpha 1 — Onboarding & usability
 
-Standalone Alpha at `/beta/v011-alpha1/`, with its own local storage key `habit-tracker-beta-v0.11`. Stable v0.9.0 and v0.10 Alpha remain unchanged. Includes Monthly Reviews from v0.10.
+Standalone Alpha at `/beta/v011-alpha1/`, with its own local storage key `habit-tracker-beta-v0.11`. The approved Alpha was promoted to v0.11.0 Stable at the repository root; the older isolated Alpha pages remain available. Includes Monthly Reviews from v0.10.
 
 ## Changes
 - New users see onboarding: start with selected starter templates, start empty, explore the demo, or import an existing backup. Demo data is never silently added.
