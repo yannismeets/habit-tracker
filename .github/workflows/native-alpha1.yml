@@ -1,0 +1,62 @@
+name: Native iOS Alpha 1 (unsigned)
+on:
+  push:
+    branches: [native-ios-alpha1]
+    paths:
+      - 'native/**'
+      - '.github/workflows/native-alpha1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-alpha1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Standard public-repository runner: no paid larger runner and no secrets.
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+          swift --version
+      - name: Native core tests
+        run: |
+          swiftc native/HabitTracker/Core/HabitCore.swift native/Tests/CoreTests.swift -o "$RUNNER_TEMP/habit-core-tests"
+          "$RUNNER_TEMP/habit-core-tests"
+      - name: Prepare app icon
+        run: bash native/scripts/prepare-icon.sh
+      - name: Compile simulator app
+        run: |
+          xcodebuild -project native/HabitTracker.xcodeproj -scheme HabitTracker -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/habit-sim" CODE_SIGNING_ALLOWED=NO build
+      - name: Compile physical device app without signing
+        run: |
+          xcodebuild -project native/HabitTracker.xcodeproj -scheme HabitTracker -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/habit-device" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package unsigned IPA and verify device binary
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/habit-device/Build/Products/Release-iphoneos/HabitTracker.app"
+          test -d "$app"
+          test -f "$app/Info.plist"
+          test -x "$app/HabitTracker"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleSupportedPlatforms' "$app/Info.plist" | grep -q iPhoneOS
+          lipo -archs "$app/HabitTracker" | grep -qw arm64
+          mkdir -p "$RUNNER_TEMP/package/Payload" "$RUNNER_TEMP/artifacts"
+          ditto "$app" "$RUNNER_TEMP/package/Payload/HabitTracker.app"
+          (cd "$RUNNER_TEMP/package" && zip -qry "$RUNNER_TEMP/artifacts/HabitTracker-v1.0-Alpha1-unsigned.ipa" Payload)
+          unzip -t "$RUNNER_TEMP/artifacts/HabitTracker-v1.0-Alpha1-unsigned.ipa"
+          shasum -a 256 "$RUNNER_TEMP/artifacts/HabitTracker-v1.0-Alpha1-unsigned.ipa" > "$RUNNER_TEMP/artifacts/SHA256.txt"
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: HabitTracker-v1.0-Alpha1-unsigned-IPA
+          path: ${{ runner.temp }}/artifacts/
+          if-no-files-found: error
+          retention-days: 7
