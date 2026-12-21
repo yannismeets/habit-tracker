@@ -1,7 +1,7 @@
 'use strict';
 // Stable-release regression: use Git history in a checkout, or BASELINE_APP for a source export.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
-const stable=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8'),previous=process.env.BASELINE_APP?fs.readFileSync(process.env.BASELINE_APP,'utf8'):require('node:child_process').execFileSync('git',['show','f8db505a247d20eb093fa5c96cd6e6bf89355721:app.js'],{encoding:'utf8'}),alpha=fs.readFileSync(path.join(__dirname,'../beta/v012-alpha1/app.js'),'utf8');
+const stable=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8'),previous=process.env.BASELINE_APP?fs.readFileSync(process.env.BASELINE_APP,'utf8'):require('node:child_process').execFileSync('git',['show','cad44960fe73c8ed054d4d08e209dc4e05cb2f5e:app.js'],{encoding:'utf8'}),alpha=fs.readFileSync(path.join(__dirname,'../beta/v013-alpha2/app.js'),'utf8');
 const storage=new Map(),key='habit-tracker-v0.1';
 class CalendarDate extends Date {constructor(...a){super(...(a.length?a:[2026,11,20,12,0,0]))}static now(){return +new Date(2026,11,20,12,0,0)}}
 function context(src,map=storage){const c={console,Date:CalendarDate,localStorage:{getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)},document:{addEventListener:()=>{}},crypto:require('node:crypto').webcrypto,Intl};vm.createContext(c);vm.runInContext(src.slice(0,src.indexOf("document.addEventListener('submit'")),c);return c}
@@ -22,17 +22,35 @@ for(const mode of ['days','times']){
 save();JSON.stringify(state)`);
 storage.set(key+'-pre-v0.8','original migration backup');
 let next=context(stable);
-assert.equal(run(next,'onboardingPending'),false);assert.equal(run(next,'JSON.stringify(state)'),fixture);
+assert.equal(run(next,'onboardingPending'),false);const upgraded=JSON.stringify({...JSON.parse(fixture),version:6});assert.equal(run(next,'JSON.stringify(state)'),upgraded);assert.equal(storage.get(key+'-pre-v0.13'),fixture);
 const stats=`JSON.stringify({streaks:state.habits.map(streaks),perfect:perfectStreaks(),days:dates(state.created,today()).map(dayStats),stats:stats(),weekly:state.habits.filter(isWeekly).map(h=>weekSummary(h,progressDates('all'))),period:summarizePeriod(progressDates('all'))})`;
-assert.equal(run(next,stats),run(old,stats));assert.equal(run(next,'save()'),true);assert.equal(storage.get(key),fixture);assert.equal(storage.get(key+'-pre-v0.8'),'original migration backup');
-console.log('PASS Stable upgrade retains 730 days, all six habit types, both weekly modes, streaks and statistics byte-for-byte');
+assert.equal(run(next,stats),run(old,stats));assert.equal(run(next,'save()'),true);assert.equal(storage.get(key),upgraded);assert.equal(storage.get(key+'-pre-v0.8'),'original migration backup');
+console.log('PASS Stable upgrade retains 730 days, all six previous habit types, both weekly modes, streaks and statistics; only schema version changes');
 const freshStore=new Map(),fresh=context(stable,freshStore);assert.equal(run(fresh,'onboardingPending'),true);assert.equal(run(fresh,'state.habits.length'),0);
 let alphaStore=new Map([[key,fixture]]),trial=context(alpha,alphaStore);assert.equal(run(trial,'onboardingPending'),true);assert.equal(run(trial,"finishSetup('empty')"),true);assert.equal(alphaStore.get(key),fixture);
-console.log('PASS New stable install onboards without sample data; v0.12 Alpha is isolated');
+console.log('PASS New stable install onboards without sample data; v0.13 Alpha 2 is isolated');
 const legacy=JSON.parse(fixture);legacy.version=3;legacy.habits=legacy.habits.filter(h=>!h.id.startsWith('weekly-'));for(const checks of Object.values(legacy.checks))for(let i=checks.length-1;i>=0;i--)if(checks[i].startsWith('weekly-'))checks.splice(i,1);delete legacy.weeklyCounts;
-const raw=JSON.stringify(legacy),legacyStore=new Map([[key,raw],[key+'-pre-v0.6','legacy migration']]);let migrated=context(stable,legacyStore);assert.equal(run(migrated,'state.version'),5);assert.equal(legacyStore.get(key+'-pre-v0.8'),raw);assert.equal(legacyStore.get(key+'-pre-v0.6'),'legacy migration');
+const raw=JSON.stringify(legacy),legacyStore=new Map([[key,raw],[key+'-pre-v0.6','legacy migration']]);let migrated=context(stable,legacyStore);assert.equal(run(migrated,'state.version'),6);assert.equal(legacyStore.get(key+'-pre-v0.13'),raw);assert.equal(legacyStore.get(key+'-pre-v0.6'),'legacy migration');
 console.log('PASS Legacy schema-3 migration retains protected original and prior v0.6 backup');
 const broken=new Map([[key,'invalid-json']]);let bad=context(stable,broken);assert.equal(run(bad,'readBlocked'),true);assert.equal(run(bad,'save()'),false);assert.equal(broken.get(key),'invalid-json');
 console.log('PASS Corrupt saved data never overwritten');
+// The old key is retained and both zero and missing Range values survive reloading.
+assert.equal(run(next,"KEY"),key);
+assert.equal(run(next,`const range=addHabitWithHistory({name:'Reading time',group:'General',type:'range',emoji:'',goal:{min:0,target:60,step:5,unit:'min'},days:ALL,protect:false,start:shift(today(),-2),backfill:false});setHabitValue(range,shift(today(),-1),0)&&setHabitValue(range,today(),45)&&save()`),true);
+const reloaded=context(stable);
+assert.equal(run(reloaded,"habitType(state.habits.at(-1))"),'range');
+assert.equal(run(reloaded,"recordedValue(state.habits.at(-1),shift(today(),-2))"),null);
+assert.equal(run(reloaded,"recordedValue(state.habits.at(-1),shift(today(),-1))"),0);
+assert.equal(run(reloaded,"habitValue(state.habits.at(-1),today())"),45);
+assert.equal(run(reloaded,"completed(state.habits.at(-1),shift(today(),-1))"),true);
+assert.equal(run(reloaded,"completed(state.habits.at(-1),today())"),false);
+assert.equal(storage.get(key+'-pre-v0.13'),fixture);
+console.log('PASS Stable Range reload preserves missing values, explicit zero, prior day completion and migration backup');
+const oldAlpha=new Map([[key+'-pre-v0.8','older backup'],[key,fixture]]);
+oldAlpha.set('habit-tracker-beta-v0.13',JSON.stringify({ ...JSON.parse(fixture),version:6,theme:'dark'}));
+const withAlpha=context(stable,oldAlpha);
+assert.notEqual(run(withAlpha,'state.theme'),'dark');
+assert.equal(JSON.parse(oldAlpha.get('habit-tracker-beta-v0.13')).theme,'dark');
+console.log('PASS Stable never reads isolated Alpha data');
 assert.equal(run(next,"shift('2026-03-29',1)"),'2026-03-30');assert.equal(run(next,"shift('2026-10-25',1)"),'2026-10-26');assert.equal(run(next,"shift('2026-12-31',1)"),'2027-01-01');assert.equal(run(next,"dates('2028-02-28','2028-03-01').join(',')"),'2028-02-28,2028-02-29,2028-03-01');
 console.log('PASS Local calendar arithmetic in '+Intl.DateTimeFormat().resolvedOptions().timeZone);
