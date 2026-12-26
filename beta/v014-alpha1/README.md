@@ -1,0 +1,9 @@
+# Habit Tracker v0.14 Alpha 1 — wake-up verification
+
+A beta-only addition to v0.13.0 Stable. Open Add habit > Habit Library > Health > Wake up before… . Select a deadline and scheduled days; the target is exactly 30 estimated steps. Open Start walk before the deadline, grant motion access and walk normally with the phone in hand, keeping the page visible. No manual or retrospective completion. The completion time is stored and contributes to normal streaks, Perfect Days, history, reviews and exports. Deadline/schedule changes start tomorrow.
+
+This beta uses a separate storage key. If the stable localStorage is accessible, it is copied on first launch; otherwise import a stable JSON backup or start fresh. The beta never writes the stable key. Beta backups with the new habit cannot be imported into v0.13 Stable. Continue using Stable for real records until an upgrade is approved. No stable service worker changes.
+
+The cadence-filtered motion detector estimates steps using accelerometer magnitude, not Apple Health or a system pedometer. Movement permission is requested after a user tap. Unsupported sensors, denied permission, deadline expiry, hidden page and storage failure never verify the habit. Hardware accuracy is not established by synthetic tests and motion can be imitated by hand. No health data is transmitted. Test on a physical iPhone in Safari with a short deadline safely in the future. If motion samples are unavailable, close the challenge and verify permission; no manual override.
+
+Run `node beta/v014-alpha1/tests/wake.cjs` for synthetic detector, verification, storage, history and validation checks. Manual test: create habit with a future deadline; grant permission, walk 30 steps; check successful verification, persistence on reload, no manual toggle, deadline expiry and stable data unchanged.
