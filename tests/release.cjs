@@ -21,16 +21,18 @@ for(const mode of ['days','times']){
 }
 save();JSON.stringify(state)`);
 storage.set(key+'-pre-v0.8','original migration backup');
+storage.set(key+'-pre-v0.13','previous v0.13 migration backup');
 let next=context(stable);
-assert.equal(run(next,'onboardingPending'),false);const upgraded=JSON.stringify({...JSON.parse(fixture),version:6});assert.equal(run(next,'JSON.stringify(state)'),upgraded);assert.equal(storage.get(key+'-pre-v0.13'),fixture);
+assert.equal(run(next,'onboardingPending'),false);const upgraded=JSON.stringify({...JSON.parse(fixture),version:7});assert.equal(run(next,'JSON.stringify(state)'),upgraded);assert.equal(storage.get(key+'-pre-v0.14'),fixture);
 const stats=`JSON.stringify({streaks:state.habits.map(streaks),perfect:perfectStreaks(),days:dates(state.created,today()).map(dayStats),stats:stats(),weekly:state.habits.filter(isWeekly).map(h=>weekSummary(h,progressDates('all'))),period:summarizePeriod(progressDates('all'))})`;
 assert.equal(run(next,stats),run(old,stats));assert.equal(run(next,'save()'),true);assert.equal(storage.get(key),upgraded);assert.equal(storage.get(key+'-pre-v0.8'),'original migration backup');
+assert.equal(storage.get(key+'-pre-v0.13'),'previous v0.13 migration backup');
 console.log('PASS Stable upgrade retains 730 days, all six previous habit types, both weekly modes, streaks and statistics; only schema version changes');
 const freshStore=new Map(),fresh=context(stable,freshStore);assert.equal(run(fresh,'onboardingPending'),true);assert.equal(run(fresh,'state.habits.length'),0);
 let alphaStore=new Map([[key,fixture]]),trial=context(alpha,alphaStore);assert.equal(run(trial,'onboardingPending'),true);assert.equal(run(trial,"finishSetup('empty')"),true);assert.equal(alphaStore.get(key),fixture);
 console.log('PASS New stable install onboards without sample data; v0.13 Alpha 2 is isolated');
 const legacy=JSON.parse(fixture);legacy.version=3;legacy.habits=legacy.habits.filter(h=>!h.id.startsWith('weekly-'));for(const checks of Object.values(legacy.checks))for(let i=checks.length-1;i>=0;i--)if(checks[i].startsWith('weekly-'))checks.splice(i,1);delete legacy.weeklyCounts;
-const raw=JSON.stringify(legacy),legacyStore=new Map([[key,raw],[key+'-pre-v0.6','legacy migration']]);let migrated=context(stable,legacyStore);assert.equal(run(migrated,'state.version'),6);assert.equal(legacyStore.get(key+'-pre-v0.13'),raw);assert.equal(legacyStore.get(key+'-pre-v0.6'),'legacy migration');
+const raw=JSON.stringify(legacy),legacyStore=new Map([[key,raw],[key+'-pre-v0.6','legacy migration']]);let migrated=context(stable,legacyStore);assert.equal(run(migrated,'state.version'),7);assert.equal(legacyStore.get(key+'-pre-v0.14'),raw);assert.equal(legacyStore.get(key+'-pre-v0.6'),'legacy migration');
 console.log('PASS Legacy schema-3 migration retains protected original and prior v0.6 backup');
 const broken=new Map([[key,'invalid-json']]);let bad=context(stable,broken);assert.equal(run(bad,'readBlocked'),true);assert.equal(run(bad,'save()'),false);assert.equal(broken.get(key),'invalid-json');
 console.log('PASS Corrupt saved data never overwritten');
@@ -44,10 +46,10 @@ assert.equal(run(reloaded,"recordedValue(state.habits.at(-1),shift(today(),-1))"
 assert.equal(run(reloaded,"habitValue(state.habits.at(-1),today())"),45);
 assert.equal(run(reloaded,"completed(state.habits.at(-1),shift(today(),-1))"),true);
 assert.equal(run(reloaded,"completed(state.habits.at(-1),today())"),false);
-assert.equal(storage.get(key+'-pre-v0.13'),fixture);
+assert.equal(storage.get(key+'-pre-v0.14'),fixture);
 console.log('PASS Stable Range reload preserves missing values, explicit zero, prior day completion and migration backup');
 const oldAlpha=new Map([[key+'-pre-v0.8','older backup'],[key,fixture]]);
-oldAlpha.set('habit-tracker-beta-v0.13',JSON.stringify({ ...JSON.parse(fixture),version:6,theme:'dark'}));
+oldAlpha.set('habit-tracker-beta-v0.13',JSON.stringify({ ...JSON.parse(fixture),version:7,theme:'dark'}));
 const withAlpha=context(stable,oldAlpha);
 assert.notEqual(run(withAlpha,'state.theme'),'dark');
 assert.equal(JSON.parse(oldAlpha.get('habit-tracker-beta-v0.13')).theme,'dark');

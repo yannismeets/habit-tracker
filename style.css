@@ -60,3 +60,5 @@ dialog:has(#habit-form){overflow-y:auto;overscroll-behavior-y:contain}
 .habit-form-actions{position:sticky;bottom:-23px;z-index:2;background:var(--panel);padding:12px 0 16px;margin-top:12px;border-top:1px solid var(--line)}
 #habit-form .error{scroll-margin-bottom:85px}
 .habit-form-actions .primary{min-height:44px}
+
+.wake-card .measure-controls{flex-wrap:wrap;gap:8px}.wake-card .measure-value{flex:1;min-width:120px}.wake-count{font-size:38px;line-height:1.2;font-weight:750;color:var(--accent);text-align:center;padding:24px 0 14px}.wake-day{display:inline-flex!important;align-items:center;gap:4px;padding:4px}.wake-day input{width:auto!important}
