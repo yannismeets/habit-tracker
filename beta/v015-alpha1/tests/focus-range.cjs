@@ -17,6 +17,8 @@ function adv(ms){now+=ms}
 eq("KEY",key);eq("state.version",8);eq("state.habits.length",5);eq("readBlocked",false);eq("save()",true);
 assert.equal(storage.get(stableKey),initial);n++;
 eq("timerUnitMs(state.habits[0],today())",60000);eq("timerUnitMs(state.habits[1],today())",60000);eq("timerUnitMs(state.habits[2],today())",null);eq("timerUnitMs(state.habits[3],today())",3600000);
+eq("goalFields('range',{min:1.5,target:3.5,step:0.25,unit:'h'},false).includes('name=\\\"increment\\\" min=\\\"0\\\" max=\\\"1000000000\\\" step=\\\"1\\\" required value=\\\"0.25\\\"')",true);
+eq("validGoal('range',{min:1.5,target:3.5,step:0.25,unit:'h'})",true);
 eq("rangeSliderSnap(1749,goalAt(state.habits[2],today()),2200)",1750);
 eq("rangeSliderSnap(1851,goalAt(state.habits[2],today()),2200)",1850);
 eq("rangeSliderSnap(1888,goalAt(state.habits[2],today()),2200)",1900);
